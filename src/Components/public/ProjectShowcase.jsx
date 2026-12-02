@@ -168,7 +168,7 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
   const visibleProjects = useMemo(() => orderedProjects(
     projects.filter((project) =>
       (!serviceType || project.serviceType === serviceType) &&
-      (mode !== "home" || project.publishToWebsite === true)
+      (mode === "home" ? project.publishToWebsite === true : mode === "all" ? project.showOnHome === true : true)
     )
   ), [projects, mode, serviceType]);
 
