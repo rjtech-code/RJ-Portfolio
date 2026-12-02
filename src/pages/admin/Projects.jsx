@@ -122,7 +122,7 @@ export default function Projects() {
       {projects.status === "loading" ? <LoadingState label="Loading projects" /> : projects.status === "error" ? <ErrorState message={projects.error} onRetry={projects.reload} /> : projects.items.length === 0 ? (
         <EmptyState title="No projects yet" text="Add your first client project to start tracking progress." action={<Button onClick={() => setEditing(EMPTY)}><Plus size={16} aria-hidden="true" /> New project</Button>} />
       ) : filtered.length === 0 ? <EmptyState title="No projects match these filters" /> : (
-        <Table columns={["Project", "Client", "Status", "Progress", "Deadline", "Budget", "Actions"]} caption="Projects">
+        <Table columns={["Project", "Client", "Status", "Homepage", "Progress", "Deadline", "Budget", "Actions"]} caption="Projects">
           {filtered.map((p) => {
             const overdue = p.deadline && p.status !== "Completed" && new Date(p.deadline) < new Date();
             return (
@@ -130,6 +130,7 @@ export default function Projects() {
                 <td className="px-4 py-3 font-semibold text-white">{p.name}</td>
                 <td className="px-4 py-3 text-[#CBD5E1]">{p.clientName || "—"}</td>
                 <td className="px-4 py-3"><Pill tone={STATUS_TONES[p.status]}>{p.status}</Pill></td>
+                <td className="px-4 py-3"><Pill tone={p.showOnHome ? "success" : "muted"}>{p.showOnHome ? "Visible" : "Hidden"}</Pill></td>
                 <td className="px-4 py-3 w-40">
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-1.5 rounded-full bg-white/10" role="progressbar" aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`${p.name} progress`}>
