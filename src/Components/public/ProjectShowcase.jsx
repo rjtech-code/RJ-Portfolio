@@ -164,21 +164,21 @@ function ProjectCard({ project, compact = false }) {
 }
 
 export default function ProjectShowcase({ projects = [], mode = "home", serviceType = null }) {
-  const filtered = useMemo(() => orderedProjects(
+  const visibleProjects = useMemo(() => orderedProjects(
     projects.filter((project) =>
       (!serviceType || project.serviceType === serviceType) &&
-      (mode !== "home" || project.showOnHome === true)
+      (mode !== "home" || project.publishToWebsite === true)
     )
   ), [projects, mode, serviceType]);
 
-  if (!filtered.length) return null;
+  if (!visibleProjects.length) return null;
 
-  // Service detail pages retain their existing status-wise project sections.
+  // Keep the existing service-detail-page project groups unchanged.
   if (mode === "sections") {
     return (
       <>
         {groups.map((group) => {
-          const items = filtered.filter((project) => groupStatus(project.status) === group.key);
+          const items = visibleProjects.filter((project) => groupStatus(project.status) === group.key);
           if (!items.length) return null;
           return (
             <Section key={group.key} eyebrow="Selected work" title={group.title} intro={group.description}>
@@ -192,39 +192,102 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
     );
   }
 
-  // Homepage: one responsive card grid per project/service type.
-  const knownGroups = services
+  const featuredProjects = visibleProjects.filter((project) => project.showOnHome === true).slice(0, 4);
+  const serviceSections = services
     .map((service) => ({
-      key: service.slug,
-      title: service.title,
-      items: filtered.filter((project) => project.serviceType === service.slug),
+      service,
+      projects: visibleProjects.filter((project) => project.serviceType === service.slug),
     }))
-    .filter((group) => group.items.length > 0);
+    .filter((entry) => entry.projects.length > 0);
 
-  const knownTypes = new Set(services.map((service) => service.slug));
-  const otherGroups = [...new Set(filtered.map((project) => project.serviceType).filter((type) => type && !knownTypes.has(type)))]
-    .map((type) => ({
-      key: type,
-      title: filtered.find((project) => project.serviceType === type)?.serviceTypeLabel || type,
-      items: filtered.filter((project) => project.serviceType === type),
-    }));
+  const cardGrid = featuredProjects.length === 1
+    ? "grid-cols-1 max-w-2xl mx-auto"
+    : featuredProjects.length === 2
+      ? "grid-cols-1 sm:grid-cols-2 max-w-5xl mx-auto"
+      : featuredProjects.length === 3
+        ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
+        : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4";
+
+  const modelFor = (service) => {
+    const variants = {
+      website: "monitor",
+      webapp: "dashboard",
+      react: "atom",
+      uiux: "phones",
+      saas: "dashboard",
+      ecommerce: "store",
+    };
+    return variants[service.spot] || "laptop";
+  };
 
   return (
-    <>
-      {[...knownGroups, ...otherGroups].map((group) => (
+    <div className="relative">
+      {featuredProjects.length > 0 && (
         <Section
-          key={group.key}
-          eyebrow="Selected work"
-          title={group.title}
-          intro={`Explore our ${group.title.toLowerCase()} projects.`}
+          eyebrow="Featured work"
+          title="Selected projects, built to make an impact"
+          intro="A closer look at the products and digital experiences we've created."
         >
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {group.items.map((project) => (
-              <ProjectCard key={project._id || project.name} project={project} compact />
+          <ul className={`grid ${cardGrid} gap-5 lg:gap-6`}>
+            {featuredProjects.map((project, index) => (
+              <li
+                key={project._id || project.name}
+                className="min-w-0 animate-[project-rise_700ms_cubic-bezier(0.2,0.75,0.25,1)_both] transition-transform duration-500 hover:-translate-y-2"
+                style={{ animationDelay: `${index * 120}ms` }}
+              >
+                <ProjectCard project={project} compact />
+              </li>
             ))}
+          </ul>
+          {visibleProjects.filter((project) => project.showOnHome === true).length > 4 && (
+            <div className="mt-10 flex justify-center">
+              <a href="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/50 px-7 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#F97316] hover:border-[#F97316]">
+                View more projects <ExternalLink size={15} aria-hidden="true" />
+              </a>
+            </div>
+          )}
+        </Section>
+      )}
+
+      {serviceSections.map(({ service, projects: serviceProjects }, index) => (
+        <Section
+          key={service.slug}
+          eyebrow="Explore by service"
+          title={service.title}
+          intro={service.summary}
+          tone={index % 2 === 1 ? "light" : undefined}
+        >
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+            <div className={`max-w-2xl ${index % 2 === 1 ? "lg:order-2" : ""}`}>
+              <p className="text-base leading-8 text-[#CBD5E1]">
+                {service.intro}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <a
+                  href={`/services/${service.slug}`}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#F97316] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/20 transition-all duration-300 hover:-translate-y-1 hover:bg-orange-500"
+                >
+                  Explore {service.title} <ExternalLink size={15} aria-hidden="true" />
+                </a>
+                <span className="text-sm text-slate-400">
+                  {serviceProjects.length} {serviceProjects.length === 1 ? "project" : "projects"} in our portfolio
+                </span>
+              </div>
+            </div>
+            <div className={`relative mx-auto w-full max-w-xl ${index % 2 === 1 ? "lg:order-1" : ""}`}>
+              <div className="absolute inset-8 rounded-full bg-[#F97316]/10 blur-3xl" aria-hidden="true" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#122746] via-[#0B1830] to-[#07101F] p-5 shadow-[0_25px_80px_-35px_rgba(56,189,248,0.35)] sm:p-8">
+                <div className="absolute right-5 top-5 h-2 w-2 rounded-full bg-[#F97316] shadow-[0_0_18px_5px_rgba(249,115,22,0.35)]" />
+                <HeroIllustration variant={modelFor(service)} />
+                <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-4">
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{service.title}</span>
+                  <span className="text-xs font-bold text-[#FDBA74]">{String(serviceProjects.length).padStart(2, "0")} live {serviceProjects.length === 1 ? "project" : "projects"}</span>
+                </div>
+              </div>
+            </div>
           </div>
         </Section>
       ))}
-    </>
+    </div>
   );
 }
