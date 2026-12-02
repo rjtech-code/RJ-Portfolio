@@ -174,6 +174,20 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
 
   if (!visibleProjects.length) return null;
 
+  if (mode === "all") {
+    return (
+      <Section id="featured-client-projects" eyebrow="Selected work" title="Featured client projects" intro="Explore the projects selected by our team for the RJ TechForce portfolio.">
+        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          {visibleProjects.map((project, index) => (
+            <li key={project._id || project.name} className="animate-fade-up" style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}>
+              <ProjectCard project={project} compact />
+            </li>
+          ))}
+        </ul>
+      </Section>
+    );
+  }
+
   // Keep the existing service-detail-page project groups unchanged.
   if (mode === "sections") {
     return (
