@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 export const PROJECT_STATUSES = ['Planning', 'In Progress', 'Review', 'Completed', 'On Hold'];
 
-// Internal client projects (admin only, never public)
+// Admin-managed client projects; public visibility is controlled by explicit flags.
 const projectSchema = new mongoose.Schema({
     name: { type: String, required: true, trim: true },
     clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', default: null },
@@ -17,6 +17,7 @@ const projectSchema = new mongoose.Schema({
     liveUrl: { type: String, trim: true, default: '', maxlength: 500 },
     description: { type: String, trim: true, default: '', maxlength: 3000 },
     publishToWebsite: { type: Boolean, default: false },
+    showOnHome: { type: Boolean, default: false },
     notes: { type: String, default: '' },
 }, { timestamps: true });
 

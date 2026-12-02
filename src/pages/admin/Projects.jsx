@@ -9,7 +9,7 @@ import { useToast } from "../../hooks/useToast";
 import { services } from "../../data/services";
 
 const STATUSES = ["Planning", "In Progress", "Review", "Completed", "On Hold"];
-const EMPTY = { name: "", clientId: "", clientName: "", status: "Planning", progress: 0, startDate: "", deadline: "", budget: "", serviceType: "website-development", previewImage: "", liveUrl: "", description: "", publishToWebsite: true, notes: "" };
+const EMPTY = { name: "", clientId: "", clientName: "", status: "Planning", progress: 0, startDate: "", deadline: "", budget: "", serviceType: "website-development", previewImage: "", liveUrl: "", description: "", publishToWebsite: true, showOnHome: false, notes: "" };
 
 const validate = (f) => {
   const e = {};
@@ -48,6 +48,7 @@ function ProjectForm({ initial, clients, onCancel, onSubmit }) {
       liveUrl: form.liveUrl.trim(),
       description: form.description,
       publishToWebsite: Boolean(form.publishToWebsite),
+      showOnHome: Boolean(form.showOnHome),
       notes: form.notes,
     }).finally(() => setSaving(false));
   };
@@ -62,7 +63,8 @@ function ProjectForm({ initial, clients, onCancel, onSubmit }) {
       <TextInput className="sm:col-span-2" label="Preview image URL" type="url" value={form.previewImage || ""} onChange={set("previewImage")} placeholder="https://example.com/project-preview.jpg" hint="Used as the visual fallback when a live preview is unavailable." maxLength={1000} />
       <TextInput className="sm:col-span-2" label="Live website URL" type="url" value={form.liveUrl || ""} onChange={set("liveUrl")} placeholder="https://example.com" hint="Used for the live preview and Go Live button." maxLength={500} />
       <TextArea className="sm:col-span-2" label="Public project description" value={form.description || ""} onChange={set("description")} maxLength={3000} hint="Shown on the public website. Keep private notes in the field below." />
-      <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-[#CBD5E1]"><input type="checkbox" checked={Boolean(form.publishToWebsite)} onChange={(e) => setForm({ ...form, publishToWebsite: e.target.checked })} className="mt-0.5 accent-orange-500" /><span><span className="block font-semibold text-white">Show on public website</span><span className="mt-1 block text-xs text-slate-400">When enabled, this project appears on the Home slider and its matching service page.</span></span></label>
+      <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm text-[#CBD5E1]"><input type="checkbox" checked={Boolean(form.publishToWebsite)} onChange={(e) => setForm({ ...form, publishToWebsite: e.target.checked })} className="mt-0.5 accent-orange-500" /><span><span className="block font-semibold text-white">Show on public website</span><span className="mt-1 block text-xs text-slate-400">When enabled, this project can appear on its matching service page and other public project listings.</span></span></label>
+      <label className="sm:col-span-2 flex items-start gap-3 rounded-xl border border-[#F97316]/20 bg-[#F97316]/[0.05] p-4 text-sm text-[#CBD5E1]"><input type="checkbox" checked={Boolean(form.showOnHome)} onChange={(e) => setForm({ ...form, showOnHome: e.target.checked })} className="mt-0.5 accent-orange-500" /><span><span className="block font-semibold text-white">Show on Homepage</span><span className="mt-1 block text-xs text-slate-400">Select this separately to include the project in its Website, Web Application, Software or other matching homepage section. The project must also be enabled for the public website.</span></span></label>
       <TextInput label="Progress (%)" type="number" min="0" max="100" value={form.progress} onChange={set("progress")} error={errors.progress} />
       <TextInput label="Start date" type="date" value={form.startDate} onChange={set("startDate")} />
       <TextInput label="Deadline" type="date" value={form.deadline} onChange={set("deadline")} error={errors.deadline} />

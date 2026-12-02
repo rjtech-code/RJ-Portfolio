@@ -37,6 +37,7 @@ router.use('/projects', crudRouter(Project, {
         liveUrl: { type: 'string', max: 500, pattern: URL_PATTERN, label: 'Live website URL' },
         description: { type: 'text', max: 3000, label: 'Public project description' },
         publishToWebsite: { type: 'boolean', label: 'Show on public website' },
+        showOnHome: { type: 'boolean', label: 'Show on homepage' },
         notes: { type: 'text', max: 5000, label: 'Notes / project details' },
     },
     check: (item) =>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ExternalLink, Globe2, X } from "lucide-react";
+import { ExternalLink, Globe2, X } from "lucide-react";
 import { Section } from "../common/primitives";
 import { services } from "../../data/services";
 
@@ -163,115 +163,68 @@ function ProjectCard({ project, compact = false }) {
   );
 }
 
-export default function ProjectShowcase({ projects = [], mode = "slider", serviceType = null }) {
-  const filtered = useMemo(() => orderedProjects(projects.filter((p) => !serviceType || p.serviceType === serviceType)), [projects, serviceType]);
-  const loopProjects = useMemo(() => [...filtered, ...filtered, ...filtered], [filtered]);
-  const [paused, setPaused] = useState(false);
-  const pausedRef = useRef(false);
-  const trackRef = useRef(null);
-  const speedRef = useRef(0.025);
+export default function ProjectShowcase({ projects = [], mode = "home", serviceType = null }) {
+  const filtered = useMemo(() => orderedProjects(
+    projects.filter((project) =>
+      (!serviceType || project.serviceType === serviceType) &&
+      (mode !== "home" || project.showOnHome === true)
+    )
+  ), [projects, mode, serviceType]);
 
-  useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
-
-  useEffect(() => {
-    if (mode !== "slider" || filtered.length < 2 || !trackRef.current) return undefined;
-    const track = trackRef.current;
-    let frameId;
-    let lastTime = 0;
-    let groupWidth = 0;
-
-    const measure = () => {
-      const first = track.querySelector('[data-project-index="0"]');
-      const nextGroup = track.querySelector(`[data-project-index="${filtered.length}"]`);
-      if (!first || !nextGroup) return;
-      groupWidth = nextGroup.offsetLeft - first.offsetLeft;
-      if (groupWidth > 0 && track.dataset.loopReady !== "true") {
-        track.scrollLeft = groupWidth + first.offsetLeft - (track.clientWidth - first.offsetWidth) / 2;
-        track.dataset.loopReady = "true";
-      }
-    };
-
-    const animate = (time) => {
-      if (!track.isConnected) return;
-      if (!lastTime) lastTime = time;
-      const delta = Math.min(time - lastTime, 40);
-      lastTime = time;
-
-      if (!pausedRef.current && groupWidth > 0) {
-        track.scrollLeft += speedRef.current * delta;
-        if (track.scrollLeft >= groupWidth * 2) {
-          track.scrollLeft -= groupWidth;
-        }
-      }
-
-      const center = track.scrollLeft + track.clientWidth / 2;
-      track.querySelectorAll("[data-project-index]").forEach((node) => {
-        const nodeCenter = node.offsetLeft + node.offsetWidth / 2;
-        const normalized = (nodeCenter - center) / Math.max(node.offsetWidth, 1);
-        const clamped = Math.max(-1.6, Math.min(1.6, normalized));
-        const rotation = -clamped * 28;
-        const depth = -Math.min(Math.abs(clamped) * 75, 120);
-        const scale = 1 - Math.min(Math.abs(clamped) * 0.12, 0.18);
-        node.style.transform = `rotateY(${rotation}deg) translateZ(${depth}px) scale(${scale})`;
-        node.style.transformOrigin = normalized < 0 ? "right center" : "left center";
-      });
-      frameId = window.requestAnimationFrame(animate);
-    };
-
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    frameId = window.requestAnimationFrame(animate);
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      observer.disconnect();
-      delete track.dataset.loopReady;
-    };
-  }, [mode, filtered.length]);
   if (!filtered.length) return null;
 
+  // Service detail pages retain their existing status-wise project sections.
   if (mode === "sections") {
-    return <>{groups.map((group) => {
-      const items = filtered.filter((p) => groupStatus(p.status) === group.key);
-      if (!items.length) return null;
-      return (
-        <Section key={group.key} eyebrow="Selected work" title={group.title} intro={group.description}>
-          <div className="grid gap-6">{items.map((project) => <ProjectCard key={project._id || project.name} project={project} />)}</div>
-        </Section>
-      );
-    })}</>;
+    return (
+      <>
+        {groups.map((group) => {
+          const items = filtered.filter((project) => groupStatus(project.status) === group.key);
+          if (!items.length) return null;
+          return (
+            <Section key={group.key} eyebrow="Selected work" title={group.title} intro={group.description}>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {items.map((project) => <ProjectCard key={project._id || project.name} project={project} />)}
+              </div>
+            </Section>
+          );
+        })}
+      </>
+    );
   }
 
+  // Homepage: one responsive card grid per project/service type.
+  const knownGroups = services
+    .map((service) => ({
+      key: service.slug,
+      title: service.title,
+      items: filtered.filter((project) => project.serviceType === service.slug),
+    }))
+    .filter((group) => group.items.length > 0);
+
+  const knownTypes = new Set(services.map((service) => service.slug));
+  const otherGroups = [...new Set(filtered.map((project) => project.serviceType).filter((type) => type && !knownTypes.has(type)))]
+    .map((type) => ({
+      key: type,
+      title: filtered.find((project) => project.serviceType === type)?.serviceTypeLabel || type,
+      items: filtered.filter((project) => project.serviceType === type),
+    }));
+
   return (
-    <Section eyebrow="Our work" title="Projects in action" intro="Explore completed work and projects currently in progress.">
-      <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-        <div
-          ref={trackRef}
-          className="flex items-stretch gap-3 overflow-x-auto px-[16.666vw] pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 sm:px-0 sm:pb-3"
-          style={{
-            perspective: "1000px",
-            transformStyle: "preserve-3d",
-            scrollbarWidth: "none",
-            msOverflowStyle: "none",
-            overflowY: "hidden",
-          }}
-          aria-label="Continuously rolling project carousel"
+    <>
+      {[...knownGroups, ...otherGroups].map((group) => (
+        <Section
+          key={group.key}
+          eyebrow="Selected work"
+          title={group.title}
+          intro={`Explore our ${group.title.toLowerCase()} projects.`}
         >
-          {loopProjects.map((project, index) => (
-            <div
-              key={`${project._id || project.name}-loop-${index}`}
-              data-project-index={index}
-              data-real-index={index % filtered.length}
-              className="w-[66.666vw] min-w-[66.666vw] max-w-[500px] flex-none sm:w-[500px] sm:min-w-[500px]"
-              style={{ transformStyle: "preserve-3d", backfaceVisibility: "hidden" }}
-            >
-              <ProjectCard project={project} compact />
-            </div>
-          ))}
-        </div>
-      </div>
-    </Section>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {group.items.map((project) => (
+              <ProjectCard key={project._id || project.name} project={project} compact />
+            ))}
+          </div>
+        </Section>
+      ))}
+    </>
   );
 }

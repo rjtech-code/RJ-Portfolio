@@ -80,7 +80,7 @@ export default function Home() {
         </div>
       </Section>
 
-      <ProjectShowcase projects={projects} />
+      <ProjectShowcase projects={projects} mode="home" />
       <TeamSection members={team} />
 
       {/* Why choose */}
