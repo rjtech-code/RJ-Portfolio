@@ -9,7 +9,7 @@ import { useToast } from "../../hooks/useToast";
 import { services } from "../../data/services";
 
 const STATUSES = ["Planning", "In Progress", "Review", "Completed", "On Hold"];
-const EMPTY = { name: "", clientId: "", clientName: "", status: "Planning", progress: 0, startDate: "", deadline: "", budget: "", serviceType: "website-development", previewImage: "", liveUrl: "", description: "", publishToWebsite: true, showOnHome: false, notes: "" };
+const EMPTY = { name: "", clientId: "", clientName: "", status: "Planning", progress: 0, startDate: "", deadline: "", budget: "", serviceType: "website-development", projectType: "Website", previewImage: "", liveUrl: "", description: "", publishToWebsite: true, showOnHome: false, notes: "" };
 
 const validate = (f) => {
   const e = {};
@@ -44,6 +44,7 @@ function ProjectForm({ initial, clients, onCancel, onSubmit }) {
       deadline: form.deadline || null,
       budget: form.budget === "" ? null : Number(form.budget),
       serviceType: form.serviceType,
+      projectType: form.projectType,
       previewImage: form.previewImage.trim(),
       liveUrl: form.liveUrl.trim(),
       description: form.description,
@@ -59,7 +60,8 @@ function ProjectForm({ initial, clients, onCancel, onSubmit }) {
       <SelectInput label="Client (from Clients)" value={form.clientId} onChange={set("clientId")} options={[["", "— None / type below —"], ...clients.map((c) => [c._id, c.company ? `${c.name} (${c.company})` : c.name])]} />
       <TextInput label="Client name" value={form.clientName} onChange={set("clientName")} disabled={Boolean(form.clientId)} hint={form.clientId ? "Taken from the selected client" : "If the client isn't in Clients yet"} maxLength={150} />
       <SelectInput label="Status" value={form.status} onChange={set("status")} options={STATUSES} />
-      <SelectInput label="Project type / service" value={form.serviceType || "website-development"} onChange={set("serviceType")} options={services.map((service) => [service.slug, service.title])} />
+      <SelectInput label="Portfolio display type" value={form.projectType || "Website"} onChange={set("projectType")} options={["Website", "Web Application", "Mobile Application", "Software", "AI Application", "E-Commerce", "UI/UX Design"]} />
+      <SelectInput label="Related service page" value={form.serviceType || "website-development"} onChange={set("serviceType")} options={services.map((service) => [service.slug, service.title])} />
       <TextInput className="sm:col-span-2" label="Preview image URL" type="url" value={form.previewImage || ""} onChange={set("previewImage")} placeholder="https://example.com/project-preview.jpg" hint="Used as the visual fallback when a live preview is unavailable." maxLength={1000} />
       <TextInput className="sm:col-span-2" label="Live website URL" type="url" value={form.liveUrl || ""} onChange={set("liveUrl")} placeholder="https://example.com" hint="Used for the live preview and Go Live button." maxLength={500} />
       <TextArea className="sm:col-span-2" label="Public project description" value={form.description || ""} onChange={set("description")} maxLength={3000} hint="Shown on the public website. Keep private notes in the field below." />
@@ -122,13 +124,14 @@ export default function Projects() {
       {projects.status === "loading" ? <LoadingState label="Loading projects" /> : projects.status === "error" ? <ErrorState message={projects.error} onRetry={projects.reload} /> : projects.items.length === 0 ? (
         <EmptyState title="No projects yet" text="Add your first client project to start tracking progress." action={<Button onClick={() => setEditing(EMPTY)}><Plus size={16} aria-hidden="true" /> New project</Button>} />
       ) : filtered.length === 0 ? <EmptyState title="No projects match these filters" /> : (
-        <Table columns={["Project", "Client", "Status", "Homepage", "Progress", "Deadline", "Budget", "Actions"]} caption="Projects">
+        <Table columns={["Project", "Client", "Type", "Status", "Homepage", "Progress", "Deadline", "Budget", "Actions"]} caption="Projects">
           {filtered.map((p) => {
             const overdue = p.deadline && p.status !== "Completed" && new Date(p.deadline) < new Date();
             return (
               <tr key={p._id} className="hover:bg-white/[0.03]">
                 <td className="px-4 py-3 font-semibold text-white">{p.name}</td>
                 <td className="px-4 py-3 text-[#CBD5E1]">{p.clientName || "—"}</td>
+                <td className="px-4 py-3 text-[#CBD5E1]">{p.projectType || "Website"}</td>
                 <td className="px-4 py-3"><Pill tone={STATUS_TONES[p.status]}>{p.status}</Pill></td>
                 <td className="px-4 py-3"><Pill tone={p.showOnHome ? "success" : "muted"}>{p.showOnHome ? "Visible" : "Hidden"}</Pill></td>
                 <td className="px-4 py-3 w-40">
