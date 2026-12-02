@@ -321,7 +321,7 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
                 <HeroIllustration variant={modelFor(type, service)} />
                 <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-4">
                   <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{type}</span>
-                  <span className="text-xs font-bold text-[#FDBA74]">{String(serviceProjects.length).padStart(2, "0")} live {serviceProjects.length === 1 ? "project" : "projects"}</span>
+                  <span className="text-xs font-bold text-[#FDBA74]">{String(serviceProjects.length).padStart(2, "0")} {serviceProjects.length === 1 ? "project" : "projects"}</span>
                 </div>
               </div>
             </div>
