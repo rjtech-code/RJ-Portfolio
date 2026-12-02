@@ -277,7 +277,7 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
 
       {serviceSections.map(({ type, service, projects: serviceProjects }, index) => (
         <Section
-          key={service.slug}
+          key={type}
           eyebrow="Explore by service"
           title={type}
           intro={service?.summary || `Selected ${type.toLowerCase()} projects designed and developed by RJ TechForce.`}
