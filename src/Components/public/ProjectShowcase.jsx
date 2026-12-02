@@ -281,7 +281,7 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
           </ul>
           {visibleProjects.filter((project) => project.showOnHome === true).length > 4 && (
             <div className="mt-10 flex justify-center">
-              <a href="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/50 px-7 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#F97316] hover:border-[#F97316]">
+              <a href="/portfolio#featured-client-projects" className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/50 px-7 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#F97316] hover:border-[#F97316]">
                 View more projects <ExternalLink size={15} aria-hidden="true" />
               </a>
             </div>
