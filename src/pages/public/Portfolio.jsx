@@ -5,12 +5,13 @@ import { usePageContent, useSiteData } from "../../hooks/useSiteData";
 import { CtaBanner, EmptyState, PageHero, Section, SkeletonGrid } from "../../Components/common/primitives";
 import { ProjectCard } from "../../Components/public/Cards";
 import TeamSection from "../../Components/public/TeamSection";
+import ProjectShowcase from "../../Components/public/ProjectShowcase";
 
 const ALL = "All";
 
 export default function Portfolio() {
   const { heading, intro } = usePageContent("portfolio", pageByKey.portfolio);
-  const { portfolio, status, team } = useSiteData();
+  const { portfolio, projects, status, team } = useSiteData();
   const [filter, setFilter] = useState(ALL);
 
   // Only show categories that have published projects
@@ -61,6 +62,8 @@ export default function Portfolio() {
           </ul>
         )}
       </Section>
+
+      <ProjectShowcase projects={projects} mode="all" />
 
       <TeamSection members={team} />
 
