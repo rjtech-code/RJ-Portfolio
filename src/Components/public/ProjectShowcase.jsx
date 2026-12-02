@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Globe2, X } from "lucide-react";
 import { Section } from "../common/primitives";
 import { services } from "../../data/services";
+import { HeroIllustration } from "./Illustrations";
 
 const groups = [
   { key: "Completed", title: "Completed Projects", description: "Delivered projects, live and ready to explore." },
@@ -193,12 +194,33 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
   }
 
   const featuredProjects = visibleProjects.filter((project) => project.showOnHome === true).slice(0, 4);
-  const serviceSections = services
-    .map((service) => ({
-      service,
-      projects: visibleProjects.filter((project) => project.serviceType === service.slug),
-    }))
-    .filter((entry) => entry.projects.length > 0);
+  const typeLabel = (project) => project.projectType || ({
+    "website-development": "Website",
+    "web-application-development": "Web Application",
+    "react-development": "Software",
+    "ui-ux-design": "UI/UX Design",
+    "saas-development": "Software",
+    "ecommerce-development": "E-Commerce",
+  }[project.serviceType] || "Other Projects");
+  const typeOrder = ["Website", "Web Application", "Mobile Application", "Software", "AI Application", "E-Commerce", "UI/UX Design"];
+  const serviceSections = [...new Set(visibleProjects.map(typeLabel))]
+    .sort((a, b) => {
+      const ai = typeOrder.indexOf(a);
+      const bi = typeOrder.indexOf(b);
+      return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+    })
+    .map((type) => {
+      const typeProjects = visibleProjects.filter((project) => typeLabel(project) === type);
+      const relatedService = services.find((service) => service.slug === typeProjects[0]?.serviceType) ||
+        services.find((service) => ({
+          Website: "website-development",
+          "Web Application": "web-application-development",
+          Software: "saas-development",
+          "E-Commerce": "ecommerce-development",
+          "UI/UX Design": "ui-ux-design",
+        }[type] === service.slug));
+      return { type, projects: typeProjects, service: relatedService };
+    });
 
   const cardGrid = featuredProjects.length === 1
     ? "grid-cols-1 max-w-2xl mx-auto"
@@ -208,16 +230,20 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
         ? "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
         : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-4";
 
-  const modelFor = (service) => {
+  const modelFor = (type, service) => {
     const variants = {
-      website: "monitor",
-      webapp: "dashboard",
-      react: "atom",
-      uiux: "phones",
-      saas: "dashboard",
-      ecommerce: "store",
+      Website: "monitor",
+      "Web Application": "dashboard",
+      "Mobile Application": "phones",
+      Software: "dashboard",
+      "AI Application": "atom",
+      "E-Commerce": "store",
+      "UI/UX Design": "phones",
     };
-    return variants[service.spot] || "laptop";
+    return variants[type] || ({
+      website: "monitor", webapp: "dashboard", react: "atom",
+      uiux: "phones", saas: "dashboard", ecommerce: "store",
+    }[service?.spot] || "laptop");
   };
 
   return (
@@ -232,7 +258,7 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
             {featuredProjects.map((project, index) => (
               <li
                 key={project._id || project.name}
-                className="min-w-0 animate-[project-rise_700ms_cubic-bezier(0.2,0.75,0.25,1)_both] transition-transform duration-500 hover:-translate-y-2"
+                className="min-w-0 animate-fade-up transition-transform duration-500 hover:-translate-y-2"
                 style={{ animationDelay: `${index * 120}ms` }}
               >
                 <ProjectCard project={project} compact />
@@ -249,25 +275,25 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
         </Section>
       )}
 
-      {serviceSections.map(({ service, projects: serviceProjects }, index) => (
+      {serviceSections.map(({ type, service, projects: serviceProjects }, index) => (
         <Section
           key={service.slug}
           eyebrow="Explore by service"
-          title={service.title}
-          intro={service.summary}
+          title={type}
+          intro={service?.summary || `Selected ${type.toLowerCase()} projects designed and developed by RJ TechForce.`}
           tone={index % 2 === 1 ? "light" : undefined}
         >
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
             <div className={`max-w-2xl ${index % 2 === 1 ? "lg:order-2" : ""}`}>
               <p className="text-base leading-8 text-[#CBD5E1]">
-                {service.intro}
+                {service?.intro || `We design and build ${type.toLowerCase()} solutions around real business requirements, with a focus on usability, reliability and a polished user experience.`}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
                 <a
-                  href={`/services/${service.slug}`}
+                  href={`/services/${service?.slug || "services"}`}
                   className="inline-flex items-center gap-2 rounded-full bg-[#F97316] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-orange-950/20 transition-all duration-300 hover:-translate-y-1 hover:bg-orange-500"
                 >
-                  Explore {service.title} <ExternalLink size={15} aria-hidden="true" />
+                  Explore {type} <ExternalLink size={15} aria-hidden="true" />
                 </a>
                 <span className="text-sm text-slate-400">
                   {serviceProjects.length} {serviceProjects.length === 1 ? "project" : "projects"} in our portfolio
@@ -278,9 +304,9 @@ export default function ProjectShowcase({ projects = [], mode = "home", serviceT
               <div className="absolute inset-8 rounded-full bg-[#F97316]/10 blur-3xl" aria-hidden="true" />
               <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#122746] via-[#0B1830] to-[#07101F] p-5 shadow-[0_25px_80px_-35px_rgba(56,189,248,0.35)] sm:p-8">
                 <div className="absolute right-5 top-5 h-2 w-2 rounded-full bg-[#F97316] shadow-[0_0_18px_5px_rgba(249,115,22,0.35)]" />
-                <HeroIllustration variant={modelFor(service)} />
+                <HeroIllustration variant={modelFor(type, service)} />
                 <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-4">
-                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{service.title}</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{type}</span>
                   <span className="text-xs font-bold text-[#FDBA74]">{String(serviceProjects.length).padStart(2, "0")} live {serviceProjects.length === 1 ? "project" : "projects"}</span>
                 </div>
               </div>
